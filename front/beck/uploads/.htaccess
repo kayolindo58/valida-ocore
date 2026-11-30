@@ -1,0 +1,22 @@
+# Pasta de uploads: sem listagem e sem execução de scripts.
+
+Options -Indexes
+
+# Desliga o PHP quando o Apache usa mod_php
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+
+# Bloqueia acesso a qualquer script, mesmo que o handler ainda esteja ativo
+<FilesMatch "\.(php|phtml|php[0-9]?|phps|pht|pl|py|cgi|sh|asp|aspx|jsp)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

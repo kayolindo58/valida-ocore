@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ValidaCore — validação de currículos em PHP</title>
+    <meta name="description" content="Projeto de estudo em PHP: formulário de candidatura com validação, proteção CSRF e upload seguro de currículo em PDF.">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: #1f2430;
+            background: linear-gradient(160deg, #e8f1ff 0%, #f3e9ff 60%, #eef2ff 100%);
+            min-height: 100vh;
+        }
+
+        .topo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 22px 24px;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: -0.02em;
+            color: #2c2a4a;
+        }
+
+        .logo span {
+            color: #6c5ce7;
+        }
+
+        .topo a {
+            color: #4a4a63;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .topo a:hover {
+            color: #6c5ce7;
+        }
+
+        main {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 48px;
+            align-items: center;
+            padding: 32px 0 56px;
+        }
+
+        .tag {
+            display: inline-block;
+            margin: 0 0 18px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #5b3fd6;
+            background: rgba(124, 77, 255, 0.1);
+            border: 1px solid rgba(124, 77, 255, 0.25);
+            border-radius: 999px;
+        }
+
+        h1 {
+            margin: 0 0 18px;
+            font-size: clamp(32px, 5vw, 48px);
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+        }
+
+        h1 span {
+            background: linear-gradient(90deg, #3b7ddd, #7c4dff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .sub {
+            margin: 0 0 28px;
+            max-width: 46ch;
+            font-size: 17px;
+            line-height: 1.6;
+            color: #555b6e;
+        }
+
+        .acoes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 22px;
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .primario {
+            color: #fff;
+            background: linear-gradient(90deg, #3b7ddd, #7c4dff);
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.28);
+        }
+
+        .secundario {
+            color: #3b3f52;
+            background: #fff;
+            border: 1px solid #d9dcea;
+        }
+
+        .aviso {
+            margin: 18px 0 0;
+            font-size: 13px;
+            color: #6b7185;
+        }
+
+        /* Mock visual do formulário */
+        .mock {
+            background: #fff;
+            border: 1px solid #e0e2ee;
+            border-top: 4px solid #6c5ce7;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 18px 40px rgba(76, 63, 160, 0.16);
+        }
+
+        .mock h2 {
+            margin: 0 0 18px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #3b3f52;
+        }
+
+        .campo {
+            margin-bottom: 14px;
+        }
+
+        .campo label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #555b6e;
+        }
+
+        .campo .falso {
+            padding: 10px 12px;
+            font-size: 13px;
+            color: #8a90a5;
+            background: #fafbff;
+            border: 1px solid #d9dcea;
+            border-radius: 6px;
+        }
+
+        .mock .botao {
+            margin-top: 6px;
+            padding: 11px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(90deg, #3b7ddd, #7c4dff);
+            border-radius: 6px;
+        }
+
+        .recursos {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            padding-bottom: 56px;
+        }
+
+        .card {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(108, 92, 231, 0.16);
+            border-radius: 10px;
+        }
+
+        .card h3 {
+            margin: 0 0 8px;
+            font-size: 14px;
+            color: #2c2a4a;
+        }
+
+        .card p {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #5d6377;
+        }
+
+        footer {
+            padding: 24px;
+            text-align: center;
+            font-size: 13px;
+            color: #6b7185;
+            border-top: 1px solid rgba(108, 92, 231, 0.14);
+        }
+
+        footer a {
+            color: #5b3fd6;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media (max-width: 860px) {
+            .hero {
+                grid-template-columns: 1fr;
+                gap: 32px;
+                padding-top: 12px;
+            }
+
+            .recursos {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 520px) {
+            .recursos {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topo">
+        <span class="logo">Valida<span>Core</span></span>
+        <a href="https://github.com/kayolindo58/valida-ocore">GitHub ↗</a>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div>
+                <p class="tag">Projeto de estudo · PHP + Apache</p>
+                <h1>Validação de currículos <span>com back-end de verdade</span></h1>
+                <p class="sub">
+                    Formulário de candidatura com nome, e-mail e PDF: validação de dados,
+                    proteção CSRF, verificação de tipo e tamanho do arquivo, upload seguro
+                    e página de confirmação.
+                </p>
+                <div class="acoes">
+                    <!-- Troque a URL abaixo pela do deploy no Render -->
+                    <a class="btn primario" href="https://SEU-APP.onrender.com" target="_blank" rel="noopener">
+                        Ver demo ao vivo
+                    </a>
+                    <a class="btn secundario" href="https://github.com/kayolindo58/valida-ocore">
+                        Ver código
+                    </a>
+                </div>
+                <p class="aviso">
+                    A demo roda em um host com PHP. Esta página no GitHub Pages é só a vitrine.
+                </p>
+            </div>
+
+            <div class="mock" aria-hidden="true">
+                <h2>Candidatura</h2>
+                <div class="campo">
+                    <label>Nome completo</label>
+                    <div class="falso">Kayo Julian</div>
+                </div>
+                <div class="campo">
+                    <label>E-mail</label>
+                    <div class="falso">kayo@exemplo.com</div>
+                </div>
+                <div class="campo">
+                    <label>Currículo (PDF, máx. 2 MB)</label>
+                    <div class="falso">curriculo.pdf</div>
+                </div>
+                <div class="botao">Enviar candidatura</div>
+            </div>
+        </section>
+
+        <section class="recursos">
+            <div class="card">
+                <h3>Validação no servidor</h3>
+                <p>Nome, e-mail e arquivo conferidos no PHP — não só no navegador.</p>
+            </div>
+            <div class="card">
+                <h3>Proteção CSRF</h3>
+                <p>Token de sessão comparado com <code>hash_equals()</code> a cada envio.</p>
+            </div>
+            <div class="card">
+                <h3>Upload seguro</h3>
+                <p>Extensão, MIME e tamanho verificados; arquivo renomeado com nome aleatório.</p>
+            </div>
+            <div class="card">
+                <h3>Feedback claro</h3>
+                <p>Erros listados e campos preservados; confirmação após o sucesso.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Feito por <a href="https://github.com/kayolindo58">Kayo Julian</a> ·
+        <a href="https://github.com/kayolindo58/valida-ocore">código no GitHub</a>
+    </footer>
+</body>
+
+</html>

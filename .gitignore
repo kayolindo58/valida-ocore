@@ -1,0 +1,9 @@
+# Currículos enviados em tempo de execução (nunca versionar)
+front/beck/uploads/*
+!front/beck/uploads/.gitkeep
+!front/beck/uploads/.htaccess
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,11 @@
+# Blueprint do Render: crie um Blueprint apontando para este repositório.
+# Documentação: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: valida-core
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeploy: true
