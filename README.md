@@ -4,6 +4,10 @@ Aplicação web em **PHP** para simular o recebimento e a validação inicial de
 
 > Projeto de estudo voltado à prática de formulários, processamento de arquivos, sessões e validações no back-end com PHP.
 
+## 🌐 Demonstração online
+
+[Acessar o ValidaCore](https://kayolindo58.github.io/valida-ocore/)
+
 ## ✨ Funcionalidades
 
 - Formulário de candidatura com nome completo, e-mail e envio de currículo.
