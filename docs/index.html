@@ -120,6 +120,16 @@
             transform: translateY(-1px);
         }
 
+        .desativado {
+            opacity: 0.55;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .desativado:hover {
+            transform: none;
+        }
+
         .primario {
             color: #fff;
             background: linear-gradient(90deg, #3b7ddd, #7c4dff);
@@ -265,16 +275,15 @@
                     e página de confirmação.
                 </p>
                 <div class="acoes">
-                    <!-- Troque a URL abaixo pela do deploy no Render -->
-                    <a class="btn primario" href="https://SEU-APP.onrender.com" target="_blank" rel="noopener">
-                        Ver demo ao vivo
-                    </a>
+                    <!-- Quando a demo estiver publicada, troque o span abaixo por:
+                         <a class="btn primario" href="URL_DO_RENDER" target="_blank" rel="noopener">Ver demo ao vivo</a> -->
+                    <span class="btn primario desativado" aria-disabled="true">Demo em breve</span>
                     <a class="btn secundario" href="https://github.com/kayolindo58/valida-ocore">
                         Ver código
                     </a>
                 </div>
                 <p class="aviso">
-                    A demo roda em um host com PHP. Esta página no GitHub Pages é só a vitrine.
+                    A demo roda em um host com PHP e será publicada em breve. O código completo está no GitHub.
                 </p>
             </div>
 
