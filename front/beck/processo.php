@@ -1,0 +1,110 @@
+<?php
+session_set_cookie_params([
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
+session_start();
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: ../../index.php');
+    exit;
+}
+
+// ---------- CSRF ----------
+// Confere se o token enviado é o mesmo gerado para esta sessão.
+// Sem isso, outro site poderia enviar o formulário em nome do usuário.
+$token = $_POST['csrf_token'] ?? '';
+
+if (
+    !is_string($token) ||
+    $token === '' ||
+    empty($_SESSION['csrf_token']) ||
+    !hash_equals($_SESSION['csrf_token'], $token)
+) {
+    $_SESSION['erros'] = ["Sessão expirada. Recarregue a página e tente novamente."];
+    header('Location: ../../index.php');
+    exit;
+}
+
+$erros = [];
+
+$nome  = is_string($_POST['nome'] ?? null) ? trim($_POST['nome']) : '';
+$email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+
+// ---------- Nome ----------
+if ($nome === '') {
+    $erros[] = "O nome é obrigatório.";
+} elseif (mb_strlen($nome) < 3 || mb_strlen($nome) > 100) {
+    $erros[] = "O nome deve ter entre 3 e 100 caracteres.";
+}
+
+// ---------- E-mail ----------
+if ($email === '') {
+    $erros[] = "O e-mail é obrigatório.";
+} elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $erros[] = "Informe um e-mail válido.";
+}
+
+// ---------- Currículo ----------
+$arquivo = $_FILES['curriculo'] ?? null;
+
+// Proteção contra campos enviados como array (ex.: name="curriculo[]")
+if (!is_array($arquivo) || !isset($arquivo['error']) || is_array($arquivo['error'])) {
+    $arquivo = null;
+}
+
+if ($arquivo === null || $arquivo['error'] === UPLOAD_ERR_NO_FILE) {
+    $erros[] = "O envio do currículo é obrigatório.";
+} elseif ($arquivo['error'] !== UPLOAD_ERR_OK) {
+    $erros[] = "Falha no envio do arquivo. Tente novamente.";
+} else {
+    $extensao   = strtolower(pathinfo($arquivo['name'], PATHINFO_EXTENSION));
+    $tamanhoMax = 2 * 1024 * 1024;
+
+    if ($extensao !== 'pdf') {
+        $erros[] = "O currículo deve estar no formato PDF.";
+    }
+
+    if ($arquivo['size'] > $tamanhoMax) {
+        $erros[] = "O arquivo ultrapassa o limite de 2MB.";
+    }
+
+    // Confere o conteúdo real, não só a extensão do nome
+    if (function_exists('mime_content_type') && mime_content_type($arquivo['tmp_name']) !== 'application/pdf') {
+        $erros[] = "O arquivo enviado não é um PDF válido.";
+    }
+}
+
+// ---------- Se houver erro, volta para o formulário ----------
+if (!empty($erros)) {
+    $_SESSION['erros'] = $erros;
+    $_SESSION['old']   = ['nome' => $nome, 'email' => $email];
+    header('Location: ../../index.php');
+    exit;
+}
+
+// ---------- Só chega aqui se tudo estiver válido ----------
+$pastaUploads = __DIR__ . '/uploads';
+
+if (!is_dir($pastaUploads) && !mkdir($pastaUploads, 0755, true)) {
+    $_SESSION['erros'] = ["Não foi possível preparar o envio. Tente novamente."];
+    $_SESSION['old']   = ['nome' => $nome, 'email' => $email];
+    header('Location: ../../index.php');
+    exit;
+}
+
+$novoNome = 'cv_' . bin2hex(random_bytes(8)) . '.pdf';
+
+if (!move_uploaded_file($arquivo['tmp_name'], $pastaUploads . '/' . $novoNome)) {
+    $_SESSION['erros'] = ["Não foi possível salvar o arquivo. Tente novamente."];
+    $_SESSION['old']   = ['nome' => $nome, 'email' => $email];
+    header('Location: ../../index.php');
+    exit;
+}
+
+// Token de uso único: o próximo envio precisa de um novo
+unset($_SESSION['csrf_token']);
+
+$_SESSION['sucesso'] = "Candidatura de $nome enviada com sucesso!";
+header('Location: sucesso.php?status=ok');
+exit;
