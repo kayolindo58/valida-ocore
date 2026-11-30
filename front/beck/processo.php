@@ -30,6 +30,53 @@ if (
     exit;
 }
 
+// ---------- Registro em JSON ----------
+/**
+ * Acrescenta uma candidatura em data/candidaturas.json.
+ * O flock evita que dois envios simultâneos se sobrescrevam.
+ */
+function registrar_candidatura(array $registro): bool
+{
+    $pasta = dirname(__DIR__, 2) . '/data';
+
+    if (!is_dir($pasta) && !mkdir($pasta, 0755, true) && !is_dir($pasta)) {
+        return false;
+    }
+
+    $arquivoJson = $pasta . '/candidaturas.json';
+    $handle = fopen($arquivoJson, 'c+');
+
+    if ($handle === false) {
+        return false;
+    }
+
+    if (!flock($handle, LOCK_EX)) {
+        fclose($handle);
+        return false;
+    }
+
+    $conteudo = stream_get_contents($handle);
+    $lista = json_decode($conteudo, true);
+
+    if (!is_array($lista)) {
+        $lista = [];
+    }
+
+    $lista[] = $registro;
+
+    $json = json_encode($lista, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+    rewind($handle);
+    ftruncate($handle, 0);
+    $ok = fwrite($handle, $json) === strlen($json);
+
+    fflush($handle);
+    flock($handle, LOCK_UN);
+    fclose($handle);
+
+    return $ok;
+}
+
 $erros = [];
 
 $nome  = is_string($_POST['nome'] ?? null) ? trim($_POST['nome']) : '';
@@ -101,6 +148,23 @@ $novoNome = 'cv_' . bin2hex(random_bytes(8)) . '.pdf';
 
 if (!move_uploaded_file($arquivo['tmp_name'], $pastaUploads . '/' . $novoNome)) {
     $_SESSION['erros'] = ["Não foi possível salvar o arquivo. Tente novamente."];
+    $_SESSION['old']   = ['nome' => $nome, 'email' => $email];
+    header('Location: ../../index.php');
+    exit;
+}
+
+// ---------- Grava a candidatura no JSON ----------
+$registro = [
+    'nome'          => $nome,
+    'email'         => $email,
+    'arquivo'       => $novoNome,
+    'tamanho_bytes' => (int) $arquivo['size'],
+    'enviado_em'    => date('c'),
+];
+
+if (!registrar_candidatura($registro)) {
+    @unlink($pastaUploads . '/' . $novoNome);
+    $_SESSION['erros'] = ["Não foi possível registrar a candidatura. Tente novamente."];
     $_SESSION['old']   = ['nome' => $nome, 'email' => $email];
     header('Location: ../../index.php');
     exit;

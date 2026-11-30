@@ -32,9 +32,9 @@ RUN a2enmod rewrite headers \
 
 COPY . /var/www/html/
 
-# A pasta de uploads precisa ser gravável pelo usuário do Apache
-RUN mkdir -p /var/www/html/front/beck/uploads \
-    && chown -R www-data:www-data /var/www/html/front/beck/uploads
+# A pasta de uploads e a de dados precisam ser graváveis pelo usuário do Apache
+RUN mkdir -p /var/www/html/front/beck/uploads /var/www/html/data \
+    && chown -R www-data:www-data /var/www/html/front/beck/uploads /var/www/html/data
 
 # Ajusta a porta em tempo de execução (Render injeta $PORT)
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh

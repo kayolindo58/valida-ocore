@@ -3,6 +3,11 @@ front/beck/uploads/*
 !front/beck/uploads/.gitkeep
 !front/beck/uploads/.htaccess
 
+# Candidaturas gravadas em JSON (nunca versionar)
+data/*
+!data/.gitkeep
+!data/.htaccess
+
 # Sistema
 .DS_Store
 Thumbs.db

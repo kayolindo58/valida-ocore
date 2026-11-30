@@ -99,9 +99,33 @@ Teste nesta ordem:
 - [ ] Enviar um `.txt` renomeado para `.pdf` → "não é um PDF válido".
 - [ ] Enviar PDF acima de 2 MB → mensagem de tamanho.
 - [ ] Enviar PDF válido → página "Tudo certo!" com o nome.
+- [ ] Conferir que `data/candidaturas.json` foi criado com o registro.
+- [ ] Acessar `https://SEU-APP/data/candidaturas.json` → deve dar **403**.
 - [ ] Acessar `https://SEU-APP/front/beck/uploads/` → deve dar **403**, não listar arquivos.
 - [ ] Acessar `https://SEU-APP/front/beck/uploads/qualquer.php` → deve dar **403**.
 - [ ] Clicar em "Voltar ao formulário" → volta para a home.
+
+## Onde ficam as candidaturas
+
+Cada envio válido grava um registro em `data/candidaturas.json`:
+
+```json
+[
+  {
+    "nome": "Kayo Julian",
+    "email": "kayo@exemplo.com",
+    "arquivo": "cv_1a2b3c4d5e6f7a8b.pdf",
+    "tamanho_bytes": 48213,
+    "enviado_em": "2026-11-30T20:00:00-03:00"
+  }
+]
+```
+
+- O PDF fica em `front/beck/uploads/`.
+- A pasta `data/` tem um `.htaccess` que bloqueia o acesso pela web.
+- **No Render:** abra a aba **Shell** do serviço e rode `cat data/candidaturas.json`.
+- **No InfinityFree:** baixe o arquivo por FTP.
+- No plano free do Render o disco é temporário: JSON e PDFs somem ao reiniciar. Para guardar de verdade, use o InfinityFree (disco persistente) ou um Render Disk (pago).
 
 ## Problemas comuns
 
@@ -121,4 +145,5 @@ Teste nesta ordem:
 - Validação de extensão, MIME e tamanho do PDF.
 - Nome de arquivo aleatório (`random_bytes`).
 - `.htaccess` bloqueando execução de scripts e listagem em `uploads/`.
-- `.gitignore` impedindo o envio de currículos para o repositório.
+- Candidaturas gravadas em `data/candidaturas.json`, com a pasta bloqueada para acesso web.
+- `.gitignore` impedindo o envio de currículos e do JSON para o repositório.
