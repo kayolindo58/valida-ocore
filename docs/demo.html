@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ValidaCore — testar o formulário</title>
+    <meta name="description" content="Demo interativa do ValidaCore: envie uma candidatura com currículo em PDF e veja a validação em ação.">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: #1f2430;
+            background: linear-gradient(160deg, #e8f1ff 0%, #f3e9ff 60%, #eef2ff 100%);
+            min-height: 100vh;
+        }
+
+        .topo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 22px 24px;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: -0.02em;
+            color: #2c2a4a;
+        }
+
+        .logo span {
+            color: #6c5ce7;
+        }
+
+        .topo a {
+            color: #4a4a63;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .topo a:hover {
+            color: #6c5ce7;
+        }
+
+        main {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 8px 24px 56px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: clamp(26px, 4vw, 34px);
+            letter-spacing: -0.02em;
+        }
+
+        .sub {
+            margin: 0 0 24px;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #555b6e;
+        }
+
+        .painel {
+            background: #fff;
+            border: 1px solid #e0e2ee;
+            border-top: 4px solid #6c5ce7;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 18px 40px rgba(76, 63, 160, 0.16);
+        }
+
+        .painel h2 {
+            margin: 0 0 18px;
+            font-size: 16px;
+            color: #3b3f52;
+        }
+
+        .campo {
+            margin-bottom: 16px;
+        }
+
+        .campo label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #555b6e;
+        }
+
+        .campo input[type="text"],
+        .campo input[type="email"] {
+            width: 100%;
+            padding: 11px 12px;
+            font-size: 14px;
+            font-family: inherit;
+            color: #1f2430;
+            background: #fafbff;
+            border: 1px solid #d9dcea;
+            border-radius: 7px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .campo input:focus {
+            outline: none;
+            border-color: #7c4dff;
+            box-shadow: 0 0 0 3px rgba(124, 77, 255, 0.15);
+            background: #fff;
+        }
+
+        .arquivo {
+            position: relative;
+            display: block;
+            padding: 18px;
+            text-align: center;
+            font-size: 13px;
+            color: #6b7185;
+            background: #fafbff;
+            border: 1px dashed #b9bfd8;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .arquivo:hover,
+        .arquivo.arrastando {
+            border-color: #7c4dff;
+            background: #f6f2ff;
+        }
+
+        .arquivo strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 14px;
+            color: #3b3f52;
+        }
+
+        .arquivo input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .arquivo .nome-arquivo {
+            display: block;
+            margin-top: 6px;
+            font-weight: 700;
+            color: #5b3fd6;
+            word-break: break-all;
+        }
+
+        .botao {
+            width: 100%;
+            margin-top: 4px;
+            padding: 13px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(90deg, #3b7ddd, #7c4dff);
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.28);
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        .botao:hover {
+            transform: translateY(-1px);
+        }
+
+        .botao:disabled {
+            opacity: 0.6;
+            cursor: progress;
+            transform: none;
+        }
+
+        .erros,
+        .sucesso {
+            margin: 0 0 18px;
+            padding: 14px 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            border-radius: 8px;
+        }
+
+        .erros {
+            color: #8b1f3a;
+            background: #fff0f4;
+            border: 1px solid #f3c2d1;
+        }
+
+        .erros strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .erros ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .sucesso {
+            color: #14532d;
+            background: #ecfdf3;
+            border: 1px solid #b7ebc9;
+        }
+
+        .sucesso strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 15px;
+        }
+
+        .sucesso dl {
+            margin: 12px 0 0;
+            font-size: 13px;
+            color: #24503a;
+        }
+
+        .sucesso dt {
+            font-weight: 700;
+        }
+
+        .sucesso dd {
+            margin: 0 0 6px;
+            word-break: break-all;
+        }
+
+        .aviso {
+            margin: 16px 0 0;
+            font-size: 13px;
+            line-height: 1.55;
+            color: #6b7185;
+        }
+
+        .aviso code {
+            font-size: 12px;
+            background: rgba(108, 92, 231, 0.1);
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+
+        .dados {
+            margin-top: 28px;
+        }
+
+        .dados summary {
+            font-size: 14px;
+            font-weight: 700;
+            color: #3b3f52;
+            cursor: pointer;
+        }
+
+        .dados summary:hover {
+            color: #6c5ce7;
+        }
+
+        .dados pre {
+            max-height: 320px;
+            overflow: auto;
+            margin: 14px 0;
+            padding: 16px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #d7d9f0;
+            background: #1e1b33;
+            border-radius: 8px;
+        }
+
+        .dados .acoes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .dados .acao {
+            padding: 9px 14px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            color: #3b3f52;
+            background: #fff;
+            border: 1px solid #d9dcea;
+            border-radius: 7px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .dados .acao:hover {
+            border-color: #7c4dff;
+            color: #5b3fd6;
+        }
+
+        .oculto {
+            display: none;
+        }
+
+        footer {
+            padding: 24px;
+            text-align: center;
+            font-size: 13px;
+            color: #6b7185;
+            border-top: 1px solid rgba(108, 92, 231, 0.14);
+        }
+
+        footer a {
+            color: #5b3fd6;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topo">
+        <a class="logo" href="index.html">Valida<span>Core</span></a>
+        <a href="https://github.com/kayolindo58/valida-ocore">Código no GitHub ↗</a>
+    </header>
+
+    <main>
+        <h1>Candidatura</h1>
+        <p class="sub">
+            Preencha o nome, o e-mail e anexe um currículo em PDF. As mesmas regras do
+            back-end em PHP são aplicadas aqui: nome entre 3 e 100 caracteres, e-mail válido,
+            PDF de até 2 MB.
+        </p>
+
+        <div class="painel">
+            <h2>Envie seu currículo</h2>
+
+            <div id="mensagens" role="alert" aria-live="polite"></div>
+
+            <form id="formulario" novalidate>
+                <div class="campo">
+                    <label for="nome">Nome completo</label>
+                    <input type="text" id="nome" name="nome" autocomplete="name" placeholder="Kayo Julian">
+                </div>
+
+                <div class="campo">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" name="email" autocomplete="email" placeholder="kayo@exemplo.com">
+                </div>
+
+                <div class="campo">
+                    <label for="curriculo">Currículo (PDF, máx. 2 MB)</label>
+                    <label class="arquivo" id="areaArquivo">
+                        <strong>Clique ou arraste o PDF aqui</strong>
+                        <span>Somente arquivos .pdf</span>
+                        <span class="nome-arquivo" id="nomeArquivo"></span>
+                        <input type="file" id="curriculo" name="curriculo" accept="application/pdf,.pdf">
+                    </label>
+                </div>
+
+                <button class="botao" type="submit" id="enviar">Enviar candidatura</button>
+            </form>
+
+            <p class="aviso">
+                Esta demo roda no navegador: as candidaturas ficam salvas em
+                <code>localStorage</code> como JSON, neste dispositivo. A versão em PHP
+                grava em <code>data/candidaturas.json</code> no servidor.
+            </p>
+        </div>
+
+        <details class="dados">
+            <summary>Ver candidaturas salvas (JSON)</summary>
+            <pre id="json"></pre>
+            <div class="acoes">
+                <button class="acao" type="button" id="baixar">Baixar candidaturas.json</button>
+                <button class="acao" type="button" id="limpar">Limpar dados salvos</button>
+            </div>
+        </details>
+    </main>
+
+    <footer>
+        Feito por <a href="https://github.com/kayolindo58">Kayo Julian</a> ·
+        <a href="https://github.com/kayolindo58/valida-ocore">código no GitHub</a>
+    </footer>
+
+    <script>
+        const CHAVE = 'validacore.candidaturas';
+        const LIMITE_BYTES = 2 * 1024 * 1024;
+
+        const form = document.getElementById('formulario');
+        const campoNome = document.getElementById('nome');
+        const campoEmail = document.getElementById('email');
+        const campoArquivo = document.getElementById('curriculo');
+        const areaArquivo = document.getElementById('areaArquivo');
+        const nomeArquivo = document.getElementById('nomeArquivo');
+        const mensagens = document.getElementById('mensagens');
+        const botaoEnviar = document.getElementById('enviar');
+        const blocoJson = document.getElementById('json');
+
+        // ---------- Armazenamento em JSON ----------
+        function lerLista() {
+            try {
+                const bruto = localStorage.getItem(CHAVE);
+                const lista = bruto ? JSON.parse(bruto) : [];
+                return Array.isArray(lista) ? lista : [];
+            } catch (erro) {
+                return [];
+            }
+        }
+
+        function gravarLista(lista) {
+            localStorage.setItem(CHAVE, JSON.stringify(lista, null, 2));
+        }
+
+        function mostrarJson() {
+            blocoJson.textContent = JSON.stringify(lerLista(), null, 2);
+        }
+
+        // ---------- Mensagens ----------
+        function limparMensagens() {
+            mensagens.innerHTML = '';
+        }
+
+        function mostrarErros(lista) {
+            const caixa = document.createElement('div');
+            caixa.className = 'erros';
+
+            const titulo = document.createElement('strong');
+            titulo.textContent = lista.length === 1
+                ? 'Encontramos um problema:'
+                : 'Encontramos ' + lista.length + ' problemas:';
+            caixa.appendChild(titulo);
+
+            const ul = document.createElement('ul');
+            lista.forEach(function (texto) {
+                const li = document.createElement('li');
+                li.textContent = texto;
+                ul.appendChild(li);
+            });
+            caixa.appendChild(ul);
+
+            mensagens.appendChild(caixa);
+        }
+
+        function mostrarSucesso(registro) {
+            const caixa = document.createElement('div');
+            caixa.className = 'sucesso';
+
+            const titulo = document.createElement('strong');
+            titulo.textContent = 'Candidatura de ' + registro.nome + ' enviada com sucesso!';
+            caixa.appendChild(titulo);
+
+            const texto = document.createElement('span');
+            texto.textContent = 'O currículo passou por todas as validações.';
+            caixa.appendChild(texto);
+
+            const dl = document.createElement('dl');
+            [
+                ['E-mail', registro.email],
+                ['Arquivo', registro.arquivo],
+                ['Tamanho', formatarTamanho(registro.tamanho_bytes)],
+                ['Enviado em', new Date(registro.enviado_em).toLocaleString('pt-BR')]
+            ].forEach(function (par) {
+                const dt = document.createElement('dt');
+                dt.textContent = par[0];
+                const dd = document.createElement('dd');
+                dd.textContent = par[1];
+                dl.appendChild(dt);
+                dl.appendChild(dd);
+            });
+            caixa.appendChild(dl);
+
+            mensagens.appendChild(caixa);
+        }
+
+        function formatarTamanho(bytes) {
+            return (bytes / 1024).toFixed(1).replace('.', ',') + ' KB';
+        }
+
+        // ---------- Validações (espelham o processo.php) ----------
+        function validarNome(nome) {
+            if (nome === '') return 'O nome é obrigatório.';
+            if (nome.length < 3 || nome.length > 100) return 'O nome deve ter entre 3 e 100 caracteres.';
+            return null;
+        }
+
+        function validarEmail(email) {
+            if (email === '') return 'O e-mail é obrigatório.';
+            const formato = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+            if (!formato.test(email)) return 'Informe um e-mail válido.';
+            return null;
+        }
+
+        async function validarArquivo(arquivo) {
+            if (!arquivo) return 'O envio do currículo é obrigatório.';
+
+            const nome = arquivo.name.toLowerCase();
+            if (!nome.endsWith('.pdf')) return 'O currículo deve estar no formato PDF.';
+
+            if (arquivo.size > LIMITE_BYTES) return 'O arquivo ultrapassa o limite de 2MB.';
+
+            // Confere o conteúdo real: todo PDF começa com "%PDF"
+            const inicio = new Uint8Array(await arquivo.slice(0, 5).arrayBuffer());
+            const assinatura = String.fromCharCode.apply(null, inicio);
+            if (!assinatura.startsWith('%PDF')) return 'O arquivo enviado não é um PDF válido.';
+
+            return null;
+        }
+
+        // ---------- Fluxo de envio ----------
+        form.addEventListener('submit', async function (evento) {
+            evento.preventDefault();
+            limparMensagens();
+
+            const nome = campoNome.value.trim();
+            const email = campoEmail.value.trim();
+            const arquivo = campoArquivo.files[0] || null;
+
+            const erros = [];
+
+            const erroNome = validarNome(nome);
+            if (erroNome) erros.push(erroNome);
+
+            const erroEmail = validarEmail(email);
+            if (erroEmail) erros.push(erroEmail);
+
+            const erroArquivo = await validarArquivo(arquivo);
+            if (erroArquivo) erros.push(erroArquivo);
+
+            if (erros.length > 0) {
+                mostrarErros(erros);
+                return;
+            }
+
+            botaoEnviar.disabled = true;
+            botaoEnviar.textContent = 'Enviando...';
+
+            try {
+                const registro = {
+                    nome: nome,
+                    email: email,
+                    arquivo: arquivo.name,
+                    tamanho_bytes: arquivo.size,
+                    enviado_em: new Date().toISOString()
+                };
+
+                const lista = lerLista();
+                lista.push(registro);
+                gravarLista(lista);
+
+                mostrarSucesso(registro);
+                mostrarJson();
+                form.reset();
+                nomeArquivo.textContent = '';
+            } catch (erro) {
+                mostrarErros(['Não foi possível registrar a candidatura. Tente novamente.']);
+            } finally {
+                botaoEnviar.disabled = false;
+                botaoEnviar.textContent = 'Enviar candidatura';
+            }
+        });
+
+        // ---------- Nome do arquivo escolhido ----------
+        campoArquivo.addEventListener('change', function () {
+            const arquivo = campoArquivo.files[0];
+            nomeArquivo.textContent = arquivo ? arquivo.name : '';
+        });
+
+        ['dragenter', 'dragover'].forEach(function (tipo) {
+            areaArquivo.addEventListener(tipo, function (evento) {
+                evento.preventDefault();
+                areaArquivo.classList.add('arrastando');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(function (tipo) {
+            areaArquivo.addEventListener(tipo, function (evento) {
+                evento.preventDefault();
+                areaArquivo.classList.remove('arrastando');
+            });
+        });
+
+        // ---------- Dados salvos ----------
+        document.getElementById('baixar').addEventListener('click', function () {
+            const blob = new Blob([JSON.stringify(lerLista(), null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'candidaturas.json';
+            link.click();
+            URL.revokeObjectURL(link.href);
+        });
+
+        document.getElementById('limpar').addEventListener('click', function () {
+            if (!confirm('Apagar todas as candidaturas salvas neste navegador?')) return;
+            localStorage.removeItem(CHAVE);
+            limparMensagens();
+            mostrarJson();
+        });
+
+        mostrarJson();
+    </script>
+</body>
+
+</html>
