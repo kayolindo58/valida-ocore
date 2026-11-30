@@ -8,6 +8,8 @@ Aplicação web em **PHP** para simular o recebimento e a validação inicial de
 
 [Acessar o ValidaCore](https://kayolindo58.github.io/valida-ocore/)
 
+[Testar o formulário](https://kayolindo58.github.io/valida-ocore/demo.html) — demo interativa; as candidaturas ficam salvas em JSON no navegador.
+
 ## ✨ Funcionalidades
 
 - Formulário de candidatura com nome completo, e-mail e envio de currículo.
