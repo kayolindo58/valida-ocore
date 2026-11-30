@@ -20,6 +20,7 @@ Aplicação web em **PHP** para simular o recebimento e a validação inicial de
 - Mensagens de erro e preservação dos campos de texto após uma tentativa inválida.
 - Geração de nome aleatório para o arquivo enviado.
 - Página de confirmação após o processamento bem-sucedido.
+- Registro das candidaturas em `data/candidaturas.json`.
 
 ## 🧰 Tecnologias utilizadas
 
@@ -101,7 +102,7 @@ O processamento inclui algumas medidas importantes:
 ## ⚠️ Limitações atuais
 
 - O projeto realiza validação e armazenamento local do currículo; **não envia o arquivo por e-mail**.
-- Não há banco de dados: os dados da candidatura não são persistidos como registros.
+- As candidaturas são registradas em `data/candidaturas.json`; não há banco de dados.
 - Os arquivos enviados ficam no diretório `front/beck/uploads/` do servidor. Em hospedagem, é necessário configurar permissões e armazenamento adequados e impedir que arquivos enviados sejam executados ou acessados publicamente sem controle.
 - O limite de upload também depende das configurações do PHP no servidor, como `upload_max_filesize` e `post_max_size`.
 
